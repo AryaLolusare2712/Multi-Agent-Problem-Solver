@@ -1,3 +1,7 @@
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
 # Multi-Agent Problem Solver
 
 ## Project contribution
