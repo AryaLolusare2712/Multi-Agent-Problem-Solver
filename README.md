@@ -43,6 +43,8 @@ The system pipelines your problem through 4 specialized agents in sequence:
 | **Coder Agent** | Technical Implementer | Produces concrete solutions, code, algorithms, or procedures |
 | **Critic Agent** | Quality Reviewer | Reviews all outputs, identifies gaps, and synthesizes improvements |
 
+The final answer is reviewed by the critic. When changes are requested, the answer is revised and reviewed again until the critic gives a positive or neutral verdict. To avoid endless API calls, the process stops after four reviews and clearly flags the answer if changes are still needed. Each review appears in the Critic tab.
+
 After all agents complete, a **Final Synthesis** pass produces the definitive polished answer.
 
 ## Tech Stack

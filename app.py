@@ -13,6 +13,7 @@ from datetime import datetime
 import io
 import base64
 import numpy as np
+from review_loop import review_solution
 
 # ─────────────────────────────────────────────
 # Configure Gemini
@@ -273,10 +274,21 @@ def solve_problem(problem: str, api_key: str, progress=gr.Progress()):
 
     try:
         final_resp = model.generate_content(final_prompt)
-        final_answer = final_resp.text
-        status_log.append(f"[{datetime.now().strftime('%H:%M:%S')}] ✅ Done! All agents complete.")
+        final_answer, reviews, accepted = review_solution(model, problem, final_resp.text)
+        review_text = "\n\n".join(f"Review {number} — {verdict.upper()}\n{feedback}" for number, verdict, feedback in reviews)
+        results["Critic"] += "\n\n--- Final answer reviews ---\n" + review_text
+        for number, verdict, _ in reviews:
+            status_log.append(f"[{datetime.now().strftime('%H:%M:%S')}] 🎯 Review {number}: {verdict}.")
+        if accepted:
+            status_log.append(f"[{datetime.now().strftime('%H:%M:%S')}] ✅ Critic accepted the final answer.")
+            final_status = "✅ Final answer accepted by the critic."
+        else:
+            status_log.append(f"[{datetime.now().strftime('%H:%M:%S')}] ⚠️ Review limit reached; changes are still requested.")
+            final_status = "⚠️ Review limit reached; the critic still requests changes."
+            final_answer = "⚠️ The critic has not accepted this answer; changes are still requested.\n\n" + final_answer
     except Exception as e:
-        final_answer = f"❌ Final synthesis failed: {e}"
+        final_answer = f"❌ Final synthesis or review failed: {e}"
+        final_status = "❌ Final synthesis or review failed."
 
     graph_buf = build_agent_graph(completed + ["Solution"])
 
@@ -287,7 +299,7 @@ def solve_problem(problem: str, api_key: str, progress=gr.Progress()):
         results.get("Critic", ""),
         "\n".join(status_log),
         graph_buf,
-        "✅ All agents complete!",
+        final_status,
         final_answer,
     )
 
