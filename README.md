@@ -1,7 +1,3 @@
-## License
-
-This project is licensed under the [MIT License](LICENSE).
-
 # Multi-Agent Problem Solver
 
 ## Project contribution
@@ -73,3 +69,7 @@ After all agents complete, a **Final Synthesis** pass produces the definitive po
 
 Get your free Gemini API key at [Google AI Studio](https://aistudio.google.com/app/apikey).  
 Your key is never stored — it's used only within your session.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
