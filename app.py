@@ -13,13 +13,15 @@ from datetime import datetime
 import io
 import base64
 import numpy as np
+from PIL import Image
+from review_loop import review_solution
 
 # ─────────────────────────────────────────────
 # Configure Gemini
 # ─────────────────────────────────────────────
 def get_model(api_key: str):
     genai.configure(api_key=api_key)
-    return genai.GenerativeModel("gemini-2.5-flash-preview-05-20")
+    return genai.GenerativeModel("gemini-3.5-flash-lite")
 
 # ─────────────────────────────────────────────
 # Agent Definitions
@@ -273,10 +275,21 @@ def solve_problem(problem: str, api_key: str, progress=gr.Progress()):
 
     try:
         final_resp = model.generate_content(final_prompt)
-        final_answer = final_resp.text
-        status_log.append(f"[{datetime.now().strftime('%H:%M:%S')}] ✅ Done! All agents complete.")
+        def record_review(number, verdict, feedback):
+            results["Critic"] += f"\n\nReview {number} — {verdict.upper()}\n{feedback}"
+            status_log.append(f"[{datetime.now().strftime('%H:%M:%S')}] 🎯 Review {number}: {verdict}.")
+
+        final_answer, reviews, accepted = review_solution(model, problem, final_resp.text, on_update=record_review)
+        if accepted:
+            status_log.append(f"[{datetime.now().strftime('%H:%M:%S')}] ✅ Critic accepted the final answer.")
+            final_status = "✅ Final answer accepted by the critic."
+        else:
+            status_log.append(f"[{datetime.now().strftime('%H:%M:%S')}] ⚠️ Review limit reached; changes are still requested.")
+            final_status = "⚠️ Review limit reached; the critic still requests changes."
+            final_answer = "⚠️ The critic has not accepted this answer; changes are still requested.\n\n" + final_answer
     except Exception as e:
-        final_answer = f"❌ Final synthesis failed: {e}"
+        final_answer = f"❌ Final synthesis or review failed: {e}"
+        final_status = "❌ Final synthesis or review failed."
 
     graph_buf = build_agent_graph(completed + ["Solution"])
 
@@ -287,7 +300,7 @@ def solve_problem(problem: str, api_key: str, progress=gr.Progress()):
         results.get("Critic", ""),
         "\n".join(status_log),
         graph_buf,
-        "✅ All agents complete!",
+        final_status,
         final_answer,
     )
 
@@ -492,7 +505,7 @@ with gr.Blocks(css=CSS, title="Multi-Agent Problem Solver") as demo:
     gr.HTML("""
     <div class="header-box">
         <h1 class="app-title">⚡ Multi-Agent Problem Solver</h1>
-        <p class="app-subtitle">// Powered by Google Gemini 2.5 Flash · Collaborative AI Reasoning</p>
+        <p class="app-subtitle">// Powered by Google Gemini 3.5 Flash Lite · Collaborative AI Reasoning</p>
         <div class="agent-badges">
             <span class="agent-badge" style="color:#6C63FF; border-color:#6C63FF33; background:rgba(108,99,255,0.08)">👔 CEO · Strategist</span>
             <span class="agent-badge" style="color:#00C9A7; border-color:#00C9A733; background:rgba(0,201,167,0.08)">🔬 Research · Analyst</span>
@@ -595,7 +608,7 @@ with gr.Blocks(css=CSS, title="Multi-Agent Problem Solver") as demo:
     gr.HTML("""
     <div style="text-align:center; margin-top:24px; padding:16px; 
          font-family:'Space Mono',monospace; font-size:0.7rem; color:#3A3A5A;">
-        Multi-Agent Problem Solver · Gemini 2.5 Flash · Built with Gradio · Deploy on Hugging Face Spaces
+        Multi-Agent Problem Solver · Gemini 3.5 Flash Lite · Built with Gradio · Deploy on Hugging Face Spaces
     </div>
     """)
 
@@ -619,13 +632,12 @@ with gr.Blocks(css=CSS, title="Multi-Agent Problem Solver") as demo:
     )
 
     def save_graph_and_return(buf):
-        """Save graph buffer to temp file and return path."""
+        """Return an image that Gradio can serve on any platform."""
         if buf is None:
             return None
-        path = "/tmp/agent_graph.png"
-        with open(path, "wb") as f:
-            f.write(buf.read())
-        return path
+        buf.seek(0)
+        with Image.open(buf) as image:
+            return image.copy()
 
     def solve_wrapper(problem, api_key, progress=gr.Progress()):
         for outputs in solve_problem(problem, api_key, progress):

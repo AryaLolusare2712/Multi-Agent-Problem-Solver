@@ -8,19 +8,18 @@ Illustrates how specialised AI roles can divide research, reasoning, strategy, a
 
 ```mermaid
 flowchart LR
-  U[Problem] --> O[Agent orchestrator]
-  O --> A1[Research agent]
-  O --> A2[Analysis agent]
-  O --> A3[Strategy agent]
-  O --> A4[Critique agent]
-  A1 --> S[Final synthesis]
-  A2 --> S
-  A3 --> S
-  A4 --> S
-  S --> R[Polished response]
+  U[Problem] --> A[CEO]
+  A --> B[Research]
+  B --> C[Coder]
+  C --> D[Critic]
+  D --> S[Final synthesis]
+  S --> R[Critic review]
+  R -->|Changes needed| V[Revision]
+  V --> R
+  R -->|Accepted or review limit| O[Final answer]
 ```
 
-A Generative AI-powered multi-agent system that collaboratively solves complex problems using **4 specialized agents** powered by **Google Gemini 2.5 Flash**.
+A Generative AI-powered multi-agent system that collaboratively solves complex problems using **4 specialized agents** powered by **Google Gemini 3.5 Flash Lite**.
 
 [![Live demo](https://img.shields.io/badge/Live%20demo-Hugging%20Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/spaces/Arya0912/Multi-Agent_Problem_Solver)
 
@@ -39,13 +38,15 @@ The system pipelines your problem through 4 specialized agents in sequence:
 | **Coder Agent** | Technical Implementer | Produces concrete solutions, code, algorithms, or procedures |
 | **Critic Agent** | Quality Reviewer | Reviews all outputs, identifies gaps, and synthesizes improvements |
 
-After all agents complete, a **Final Synthesis** pass produces the definitive polished answer.
+The final answer is reviewed by the critic. When changes are requested, the answer is revised and reviewed again until the critic gives a positive or neutral verdict. To avoid endless API calls, the process stops after four reviews and clearly flags the answer if changes are still needed. Each review appears in the Critic tab.
+
+After the agents finish, a synthesis pass combines their outputs before the final review. The research agent uses the language model's knowledge; it does not perform a live web search.
 
 ## Tech Stack
 
 - **Python** — Core backend
 - **Gradio** — Interactive web UI
-- **Google Gemini 2.5 Flash** — LLM powering all agents
+- **Google Gemini 3.5 Flash Lite** — LLM powering all agents
 - **NetworkX + Matplotlib** — Agent collaboration graph visualization
 - **Hugging Face Spaces** — Deployment platform
 
@@ -56,6 +57,25 @@ After all agents complete, a **Final Synthesis** pass produces the definitive po
 3. Click **⚡ SOLVE**
 4. Watch agents work in real-time across the tabs
 5. Read the final synthesized answer at the bottom
+
+## Run locally
+
+Clone the repository, create a Python virtual environment, install dependencies, and start the app:
+
+```bash
+git clone https://github.com/AryaLolusare2712/Multi-Agent-Problem-Solver.git
+cd Multi-Agent-Problem-Solver
+python -m venv .venv
+```
+
+Activate the environment with `source .venv/bin/activate` on macOS or Linux, or `.venv\Scripts\Activate.ps1` in Windows PowerShell. Then run:
+
+```bash
+pip install -r requirements.txt
+python app.py
+```
+
+Open the local URL printed by Gradio and enter a Gemini API key in the app.
 
 ## Example Problems
 
@@ -68,7 +88,7 @@ After all agents complete, a **Final Synthesis** pass produces the definitive po
 ## API Key
 
 Get your free Gemini API key at [Google AI Studio](https://aistudio.google.com/app/apikey).  
-Your key is never stored — it's used only within your session.
+The demo sends your key to the Hugging Face Space to make requests to Google's Gemini API. Requests may be subject to your account's quota and pricing.
 
 ## License
 
