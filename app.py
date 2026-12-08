@@ -21,7 +21,7 @@ from review_loop import review_solution
 # ─────────────────────────────────────────────
 def get_model(api_key: str):
     genai.configure(api_key=api_key)
-    return genai.GenerativeModel("gemini-2.5-flash-preview-05-20")
+    return genai.GenerativeModel("gemini-3.5-flash-lite")
 
 # ─────────────────────────────────────────────
 # Agent Definitions
@@ -505,7 +505,7 @@ with gr.Blocks(css=CSS, title="Multi-Agent Problem Solver") as demo:
     gr.HTML("""
     <div class="header-box">
         <h1 class="app-title">⚡ Multi-Agent Problem Solver</h1>
-        <p class="app-subtitle">// Powered by Google Gemini 2.5 Flash · Collaborative AI Reasoning</p>
+        <p class="app-subtitle">// Powered by Google Gemini 3.5 Flash Lite · Collaborative AI Reasoning</p>
         <div class="agent-badges">
             <span class="agent-badge" style="color:#6C63FF; border-color:#6C63FF33; background:rgba(108,99,255,0.08)">👔 CEO · Strategist</span>
             <span class="agent-badge" style="color:#00C9A7; border-color:#00C9A733; background:rgba(0,201,167,0.08)">🔬 Research · Analyst</span>
@@ -608,7 +608,7 @@ with gr.Blocks(css=CSS, title="Multi-Agent Problem Solver") as demo:
     gr.HTML("""
     <div style="text-align:center; margin-top:24px; padding:16px; 
          font-family:'Space Mono',monospace; font-size:0.7rem; color:#3A3A5A;">
-        Multi-Agent Problem Solver · Gemini 2.5 Flash · Built with Gradio · Deploy on Hugging Face Spaces
+        Multi-Agent Problem Solver · Gemini 3.5 Flash Lite · Built with Gradio · Deploy on Hugging Face Spaces
     </div>
     """)
 

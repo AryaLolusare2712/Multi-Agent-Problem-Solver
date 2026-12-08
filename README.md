@@ -24,7 +24,7 @@ flowchart LR
   S --> R[Polished response]
 ```
 
-A Generative AI-powered multi-agent system that collaboratively solves complex problems using **4 specialized agents** powered by **Google Gemini 2.5 Flash**.
+A Generative AI-powered multi-agent system that collaboratively solves complex problems using **4 specialized agents** powered by **Google Gemini 3.5 Flash Lite**.
 
 [![Live demo](https://img.shields.io/badge/Live%20demo-Hugging%20Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/spaces/Arya0912/Multi-Agent_Problem_Solver)
 
@@ -51,7 +51,7 @@ After all agents complete, a **Final Synthesis** pass produces the definitive po
 
 - **Python** — Core backend
 - **Gradio** — Interactive web UI
-- **Google Gemini 2.5 Flash** — LLM powering all agents
+- **Google Gemini 3.5 Flash Lite** — LLM powering all agents
 - **NetworkX + Matplotlib** — Agent collaboration graph visualization
 - **Hugging Face Spaces** — Deployment platform
 
