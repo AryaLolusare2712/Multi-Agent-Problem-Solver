@@ -1,7 +1,3 @@
-## License
-
-This project is licensed under the [MIT License](LICENSE).
-
 # Multi-Agent Problem Solver
 
 ## Project contribution
@@ -93,3 +89,7 @@ Open the local URL printed by Gradio and enter a Gemini API key in the app.
 
 Get your free Gemini API key at [Google AI Studio](https://aistudio.google.com/app/apikey).  
 The demo sends your key to the Hugging Face Space to make requests to Google's Gemini API. Requests may be subject to your account's quota and pricing.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
