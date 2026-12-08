@@ -13,6 +13,7 @@ from datetime import datetime
 import io
 import base64
 import numpy as np
+from PIL import Image
 from review_loop import review_solution
 
 # ─────────────────────────────────────────────
@@ -631,13 +632,12 @@ with gr.Blocks(css=CSS, title="Multi-Agent Problem Solver") as demo:
     )
 
     def save_graph_and_return(buf):
-        """Save graph buffer to temp file and return path."""
+        """Return an image that Gradio can serve on any platform."""
         if buf is None:
             return None
-        path = "/tmp/agent_graph.png"
-        with open(path, "wb") as f:
-            f.write(buf.read())
-        return path
+        buf.seek(0)
+        with Image.open(buf) as image:
+            return image.copy()
 
     def solve_wrapper(problem, api_key, progress=gr.Progress()):
         for outputs in solve_problem(problem, api_key, progress):
