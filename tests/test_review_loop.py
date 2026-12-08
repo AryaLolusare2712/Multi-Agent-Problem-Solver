@@ -16,8 +16,8 @@ class FakeModel:
 
 class ReviewLoopTests(unittest.TestCase):
     def test_revision_is_reviewed_until_accepted(self):
-        model = FakeModel(['{"verdict":"negative","feedback":"Fix edge case"}', 'revised answer',
-                           '{"verdict":"neutral","feedback":"No changes needed"}'])
+        model = FakeModel(['{"verdict":"negative","changes_needed":true,"feedback":"Fix edge case"}', 'revised answer',
+                           '{"verdict":"neutral","changes_needed":false,"feedback":"No changes needed"}'])
         solution, history, accepted = review_solution(model, 'problem', 'initial answer')
         self.assertEqual(solution, 'revised answer')
         self.assertTrue(accepted)
@@ -26,7 +26,7 @@ class ReviewLoopTests(unittest.TestCase):
         self.assertIn('revised answer', model.prompts[2])
 
     def test_positive_stops_without_revision(self):
-        model = FakeModel(['{"verdict":"positive","feedback":"Good"}'])
+        model = FakeModel(['{"verdict":"positive","changes_needed":false,"feedback":"Good"}'])
         self.assertTrue(review_solution(model, 'problem', 'answer')[2])
         self.assertEqual(len(model.prompts), 1)
 
@@ -37,6 +37,16 @@ class ReviewLoopTests(unittest.TestCase):
         self.assertEqual(solution, 'revision')
         self.assertEqual(len(history), 2)
         self.assertEqual(parse_review('{"verdict":"neutral","feedback":""}')[0], 'negative')
+
+    def test_explicit_change_request_overrides_neutral_verdict(self):
+        self.assertEqual(parse_review('{"verdict":"neutral","changes_needed":true,"feedback":"Fix the error"}')[0], 'negative')
+
+    def test_empty_revision_fails_and_preserves_recorded_review(self):
+        seen = []
+        model = FakeModel(['{"verdict":"negative","changes_needed":true,"feedback":"Fix it"}', '  '])
+        with self.assertRaisesRegex(ValueError, 'empty revision'):
+            review_solution(model, 'problem', 'answer', on_update=lambda *args: seen.append(args))
+        self.assertEqual(seen, [(1, 'negative', 'Fix it')])
 
 
 if __name__ == '__main__':

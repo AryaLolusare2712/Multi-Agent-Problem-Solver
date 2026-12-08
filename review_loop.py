@@ -14,9 +14,12 @@ def parse_review(text):
             raise ValueError("Expected a JSON object")
         verdict = str(data.get("verdict", "")).strip().lower()
         feedback = data.get("feedback")
+        changes_needed = data.get("changes_needed")
+        if not isinstance(changes_needed, bool):
+            raise ValueError("Invalid changes_needed")
         if verdict not in {"positive", "neutral", "negative"} or not isinstance(feedback, str) or not feedback.strip():
             raise ValueError("Invalid verdict or feedback")
-        return verdict, feedback.strip()
+        return ("negative" if changes_needed else verdict), feedback.strip()
     except (ValueError, TypeError):
         return "negative", "The critic response was unclear. Reassess the solution and provide a precise review."
 
@@ -27,7 +30,7 @@ def review_solution(model, problem, solution, max_reviews=4, on_update=None):
     for round_number in range(1, max_reviews + 1):
         review_prompt = (
             "Review the proposed answer against the original problem. Respond only with a JSON object "
-            'containing "verdict" ("positive", "neutral", or "negative") and "feedback" (a nonempty string). '
+            'containing "verdict" ("positive", "neutral", or "negative"), "changes_needed" (boolean), and "feedback" (a nonempty string). '
             "Use negative whenever any correction or change is needed; positive or neutral only when no change is needed.\n\n"
             f"PROBLEM:\n{problem}\n\nPROPOSED ANSWER:\n{solution}"
         )
@@ -39,8 +42,11 @@ def review_solution(model, problem, solution, max_reviews=4, on_update=None):
             return solution, history, True
         if round_number == max_reviews:
             break
-        solution = model.generate_content(
+        revised = model.generate_content(
             "Revise the answer to address every item of critic feedback. Return the complete updated answer.\n\n"
             f"PROBLEM:\n{problem}\n\nCURRENT ANSWER:\n{solution}\n\nCRITIC FEEDBACK:\n{feedback}"
         ).text
+        if not revised or not revised.strip():
+            raise ValueError("The model returned an empty revision")
+        solution = revised
     return solution, history, False

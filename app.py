@@ -274,11 +274,11 @@ def solve_problem(problem: str, api_key: str, progress=gr.Progress()):
 
     try:
         final_resp = model.generate_content(final_prompt)
-        final_answer, reviews, accepted = review_solution(model, problem, final_resp.text)
-        review_text = "\n\n".join(f"Review {number} — {verdict.upper()}\n{feedback}" for number, verdict, feedback in reviews)
-        results["Critic"] += "\n\n--- Final answer reviews ---\n" + review_text
-        for number, verdict, _ in reviews:
+        def record_review(number, verdict, feedback):
+            results["Critic"] += f"\n\nReview {number} — {verdict.upper()}\n{feedback}"
             status_log.append(f"[{datetime.now().strftime('%H:%M:%S')}] 🎯 Review {number}: {verdict}.")
+
+        final_answer, reviews, accepted = review_solution(model, problem, final_resp.text, on_update=record_review)
         if accepted:
             status_log.append(f"[{datetime.now().strftime('%H:%M:%S')}] ✅ Critic accepted the final answer.")
             final_status = "✅ Final answer accepted by the critic."
